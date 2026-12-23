@@ -435,3 +435,10 @@ dialog.ev-dialog::backdrop { background: rgba(30,5,7,.55); backdrop-filter: blur
 .res-extra small { color: var(--muted); } .res-extra b { font-size: 1.3rem; color: var(--maroon); }
 @media print { .header, .footer, .page-hero, .res-form, .to-top, .res-card button { display: none !important; } }
 .res-form [hidden] { display: none !important; } .res-card .eyebrow { color: var(--maroon); }
+
+/* Election (shown only while switched on in admin) */
+.nav a.nav-election { color: var(--gold-soft); font-weight: 700; }
+.election-bar { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; align-items: center; padding: 14px 20px; background: var(--gold); color: #2b0a00; text-decoration: none; text-align: center; border-bottom: 3px solid var(--maroon-deep); }
+.election-bar b { font-family: var(--f-display); font-weight: 400; font-size: 1.15rem; }
+.election-bar span { font-weight: 600; }
+.election-bar:hover { background: var(--gold-soft); }

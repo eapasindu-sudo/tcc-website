@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Election · Thelijjawila Central College</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Student Parliament Election · MR/ Thelijjawila Central College">
+<link rel="icon" href="assets/logo-color.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&family=Noto+Serif+Sinhala:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .el-card { max-width: 760px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--gold); border-radius: 16px; padding: clamp(20px, 4vw, 36px); box-shadow: var(--shadow); display: grid; gap: 18px; }
+  .el-card h2 { margin: 0; font-family: var(--f-display); font-weight: 400; color: var(--maroon); font-size: 1.6rem; }
+  .el-msg { white-space: pre-line; margin: 0; }
+  .el-date { display: inline-flex; gap: 8px; align-items: center; background: var(--chip); border-radius: 999px; padding: 6px 14px; font-weight: 600; width: fit-content; }
+  .el-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .el-note { color: var(--muted); font-size: .92rem; margin: 0; }
+  .el-results { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .el-results li { display: flex; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .el-results li:first-child { border-color: var(--gold); background: rgba(232,164,23,.1); font-weight: 700; }
+  .el-off { text-align: center; color: var(--muted); }
+</style>
+</head>
+<body data-page="election">
+<script src="js/layout.js" defer></script>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">Home</a> / Election</p>
+      <span class="eyebrow si" id="elSi">ශිෂ්‍ය පාර්ලිමේන්තු ඡන්දය</span>
+      <h1 id="elTitle">Student Parliament Election</h1>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <div class="el-card" id="elCard"><p class="el-off">Loading…</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const card = document.getElementById("elCard");
+  const txt = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+  fetch("data/election.json?t=" + Date.now()).then((r) => r.json()).then((e) => {
+    card.textContent = "";
+    if (!e || !e.enabled) {
+      card.append(txt("p", "el-off si", "මේ වන විට ඡන්ද විමසීමක් ක්‍රියාත්මක නොවේ."), txt("p", "el-off", "There is no election running at the moment."));
+      return;
+    }
+    if (e.title) { document.getElementById("elTitle").textContent = e.title; document.title = e.title + " · Thelijjawila Central College"; }
+    if (e.titleSi) document.getElementById("elSi").textContent = e.titleSi;
+    if (e.date) card.append(txt("span", "el-date", "📅 " + e.date));
+    if (e.message) card.append(txt("p", "el-msg", e.message));
+
+    const acts = document.createElement("div"); acts.className = "el-actions";
+    const href = e.voteMode === "online" ? "vote/" : e.voteMode === "link" ? e.voteLink : "";
+    if (href && /^(https:\/\/|vote\/$)/.test(href)) {
+      const a = txt("a", "btn btn--gold", "ඡන්දය දෙන්න · Vote now"); a.href = href;
+      acts.append(a);
+    }
+    if (acts.children.length) card.append(acts);
+    if (e.voteMode === "school") card.append(txt("p", "el-note", "ඡන්දය පාසලේ ඡන්ද මධ්‍යස්ථානයේදී පමණි. · Voting takes place only at the school polling station."));
+    else if (href) card.append(txt("p", "el-note", "ඔබේ ඇතුළත්වීමේ අංකය සූදානම් කරගන්න. · Have your admission / index number ready."));
+
+    if (e.showResults && e.results && e.results.trim()) {
+      card.append(txt("h2", "", "ප්‍රතිඵල · Results"));
+      const ul = document.createElement("ul"); ul.className = "el-results";
+      e.results.split("\n").map((l) => l.trim()).filter(Boolean).forEach((l) => {
+        const [name, ...rest] = l.split(/\s+[-–—|]\s+/);
+        const li = document.createElement("li"); li.append(txt("span", "", name)); if (rest.length) li.append(txt("span", "", rest.join(" – ")));
+        ul.append(li);
+      });
+      card.append(ul);
+    }
+  }).catch(() => { card.textContent = ""; card.append(txt("p", "el-off", "Could not load the election details. Please try again later.")); });
+})();
+</script>
+</body>
+</html>

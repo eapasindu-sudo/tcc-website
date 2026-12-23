@@ -40,3 +40,11 @@ On the admin page, **Exam results** saves marks for Grades 6–11 term tests, O/
 Upload an Excel (.xlsx, .xls, .csv) or Word (.docx, marks in a table) file, check the detected columns in the preview, then **Save results**.
 Results are encrypted with a key that is kept inside the password-locked sign-in file, so they can only be opened on the admin page after signing in. Use **View** to search and **Download Excel (CSV)** to export.
 If the GitHub token changes, sign in and use **Change password** to enter the new token. Do not delete `data/admin-key.json`: that would make saved results impossible to open.
+
+## Election on/off
+
+On the admin page, the **Election** card has an ON/OFF switch. It saves `data/election.json`.
+- **ON**: the website shows an **🗳 Election** menu item, a gold banner on the home page and the `election.html` page (title, date, message, vote button).
+- **OFF**: all of these disappear, and the online voting page (`vote/`) shows "Voting is not open right now".
+- **How students vote**: *Online* links to `vote/` (needs the Supabase setup in `vote/SETUP.md`), *A link* opens any https link (for example the internet link from the Windows election program), *At school only* shows no vote button.
+- Tick **Show results on the website** and type one result per line (`Name – votes`) to publish results on the election page.
