@@ -49,3 +49,30 @@ The sheet is read in the browser. To keep it on the website, open **Saved Result
 Saved analyses are encrypted with the same key as the exam results, in `data/al-results/`. Admin and teacher accounts can sign in there and press **Open** to load one; only the admin can save or delete.
 **Insights** shows automatic key findings, students who missed university entrance by one subject (CSV and PDF), result patterns (3A, 2A 1B …), the Z-score spread and each subject against the school average.
 **Year Comparison** compares two or more saved analyses (overall, by stream and by subject) after signing in on Saved Results.
+
+## Term test marks (teachers enter marks)
+
+Teachers sign in at **teacher.html**, pick a term test, class and subject, and type the marks. Any teacher can open **Class marks** to see a whole class: every subject, total, average, place, and a subject summary (average, highest, lowest, pass count, A/B/C/S/W). CSV download and print are there too.
+
+### One-time setup: a private repository for marks
+Marks are kept in a separate **private** repository, so the token teachers use can save marks but cannot change the website.
+
+1. Open https://github.com/new, name it `tcc-marks`, choose **Private**, and press **Create repository**.
+2. Open https://github.com/settings/personal-access-tokens/new
+   - **Token name**: `TCC marks`
+   - **Expiration**: the longest you are comfortable with (e.g. 1 year).
+   - **Repository access**: *Only select repositories* → `tcc-marks` (**not** `tcc-website`).
+   - **Permissions → Repository permissions → Contents**: **Read and write**.
+   - Press **Generate token** and copy it.
+3. On the admin page, in **Term tests & marks**, enter `eapasindu-sudo/tcc-marks` and the token, then press **Save marks storage**.
+
+The token is encrypted with the results key and saved to `data/marks-key.json`, so only signed-in admin and teacher accounts can use it. If it expires, make a new one and use **Change marks storage**.
+
+### Using it
+- **Add term test**: choose year, term and grades. A new test is open for mark entry at once.
+- **Close mark entry** stops teachers from saving changes; they can still view the marks. **Open mark entry** allows changes again.
+- **Subjects** (one per line) can be changed for Grades 6–9, 10–11 and 12–13.
+- Students and classes come from **Student details** on the admin page, so add students there first.
+- Marks: a number from 0 to 100, `ab` for absent, or empty if the student does not take the subject. A column of marks can be pasted from Excel.
+- Each class has one file per term test, and saving changes only that one subject, so two teachers can save different subjects of the same class at the same time.
+- Closing mark entry is checked by the teacher page before every save. A teacher who has the token could still write to the marks repository by other means, so give teacher accounts only to staff.

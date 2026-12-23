@@ -47,6 +47,17 @@
   .x-table thead th { position: sticky; top: 0; background: #fff; }
   .x-table select { padding: 4px 6px; font-size: .8rem; min-width: 110px; }
   .x-table tr.skip td { color: #b3261e; text-decoration: line-through; }
+  #app, [data-pane] { min-width: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button { background: #fff; color: var(--maroon); }
+  .tabs button.on { background: var(--maroon); color: #fff; }
+  .mk-in { width: 90px; padding: 5px 8px; text-align: center; }
+  .mk-in.bad { border-color: #b3261e; background: #fbe9e7; }
+  .mk-view th:nth-child(n+4) { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+  .x-table tfoot th { background: var(--chip); }
+  tr.skip-row td { color: var(--muted); }
+  @media (max-width: 640px) { [data-pane] .grid { grid-template-columns: 1fr !important; } }
+  @media print { header, .tabs, #app > .row, button, [data-pane="enter"], [data-pane="results"] { display: none !important; } .card { border: 0; padding: 0; } }
 </style>
 </head>
 <body>
@@ -72,7 +83,42 @@
       <span class="help" id="who"></span>
       <button class="ghost" id="logoutBtn">Sign out</button>
     </div>
-    <section class="card">
+    <nav class="tabs"><button type="button" data-tab="enter" class="on">Enter marks</button><button type="button" data-tab="view">Class marks</button><button type="button" data-tab="results">Exam results</button></nav>
+
+    <!-- Term test marks (js/teacher-marks.js) -->
+    <section class="card" data-pane="enter">
+      <h2>Enter term test marks</h2>
+      <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <label>Term test<select id="me-term"></select></label>
+        <label>Class<select id="me-class"></select></label>
+        <label>Subject<select id="me-subject"></select></label>
+      </div>
+      <p class="help" style="margin:10px 0 0">Type a mark from 0 to 100, <b>ab</b> for absent, or leave it empty if the student does not take this subject. Enter moves to the next student. You can also paste a column of marks from Excel.</p>
+      <p id="me-msg"></p>
+      <p class="help" id="me-last"></p>
+      <div style="overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:10px"><table class="x-table" id="me-table"></table></div>
+      <div class="row" id="me-actions" style="margin-top:12px;justify-content:space-between" hidden><span class="help" id="me-count"></span><button type="button" id="me-save">Save marks</button></div>
+    </section>
+
+    <section class="card" data-pane="view" hidden>
+      <h2>Class marks</h2>
+      <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <label>Term test<select id="mv-term"></select></label>
+        <label>Class<select id="mv-class"></select></label>
+        <label>Subject<select id="mv-subject"><option value="">All subjects</option></select></label>
+        <label>Order<select id="mv-sort"><option value="name">By name</option><option value="rank">By marks (place)</option></select></label>
+      </div>
+      <p id="mv-msg"></p>
+      <div id="mv-out" hidden>
+        <p class="help" id="mv-head" style="margin-top:12px"></p>
+        <div style="overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:10px"><table class="x-table mk-view" id="mv-table"></table></div>
+        <h2 style="margin-top:20px;font-size:1.15rem">Subject summary</h2>
+        <div style="overflow:auto;border:1px solid var(--line);border-radius:10px"><table class="x-table" id="mv-stats"></table></div>
+        <div class="row" style="margin-top:12px"><button class="ghost" id="mv-csv">Download Excel (CSV)</button><button class="ghost" onclick="window.print()">Print</button></div>
+      </div>
+    </section>
+
+    <section class="card" data-pane="results" hidden>
       <div class="grid">
         <label>Exam<select id="exam"></select></label>
         <label>Class<select id="cls"></select></label>
@@ -84,6 +130,8 @@
     </section>
   </div>
 </main>
+<script src="js/marks-core.js"></script>
+<script src="js/teacher-marks.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -91,7 +139,7 @@ const u8 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const tob64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 function say(el, text, ok) { el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; }
 const get = async (path) => { const r = await fetch(path + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("load"); return r.json(); };
-let dataKey = null, exams = [], cur = null;
+let dataKey = null, exams = [], cur = null, teacherName = "";
 
 async function deriveKey(user, pass, salt, iter) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(user.trim().toLowerCase() + "\n" + pass), "PBKDF2", false, ["deriveKey"]);
@@ -103,7 +151,8 @@ async function unseal(b) {
 }
 
 async function start() {
-  const raw = await get("data/results/index.json");
+  if (window.teacherMarksStart) teacherMarksStart(dataKey, teacherName);
+  const raw = await get("data/results/index.json").catch(() => []);
   exams = Array.isArray(raw) ? [] : (await unseal(raw)).slice().reverse();
   $("loginCard").hidden = true; $("app").hidden = false;
   $("exam").innerHTML = exams.length ? exams.map((e) => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join("") : `<option value="">No results saved yet</option>`;
@@ -149,13 +198,13 @@ $("loginForm").onsubmit = async (ev) => {
       dataKey = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8(t.iv) }, key, u8(t.ct)));
     } catch (e) { throw new Error("Wrong username or password."); }
     try { sessionStorage.setItem("tcc-teacher", JSON.stringify({ k: dataKey, n: t.name })); } catch (e) {}
-    $("who").textContent = "Signed in as " + t.name; $("l-pass").value = "";
+    teacherName = t.name; $("who").textContent = "Signed in as " + t.name; $("l-pass").value = "";
     await start();
   } catch (err) { say($("loginMsg"), err.message === "load" ? "Could not load the results. Try again." : err.message, false); }
   $("loginBtn").disabled = false;
 };
 $("logoutBtn").onclick = () => { try { sessionStorage.removeItem("tcc-teacher"); } catch (e) {} location.reload(); };
-try { const s = JSON.parse(sessionStorage.getItem("tcc-teacher") || "null"); if (s) { dataKey = s.k; $("who").textContent = "Signed in as " + s.n; start().catch(() => { sessionStorage.removeItem("tcc-teacher"); location.reload(); }); } } catch (e) {}
+try { const s = JSON.parse(sessionStorage.getItem("tcc-teacher") || "null"); if (s) { dataKey = s.k; teacherName = s.n; $("who").textContent = "Signed in as " + s.n; start().catch(() => { sessionStorage.removeItem("tcc-teacher"); location.reload(); }); } } catch (e) {}
 </script>
 </body>
 </html>
