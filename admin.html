@@ -77,7 +77,7 @@
     <p class="help" id="setupHelp">Choose the admin username and password, and paste the school's GitHub access token once (see <strong>ADMIN.md</strong>). The token is locked with the password and saved to the website, so after this only the username and password are needed.</p>
     <form id="setupForm" class="grid" style="max-width:520px">
       <label class="full">Username<input id="s-user" autocomplete="username" required></label>
-      <label class="full">Password (at least 8 characters)<input id="s-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="full">Password (a long password keeps the website and saved results safe)<input id="s-pass" type="password" autocomplete="new-password" minlength="5" required></label>
       <label class="full">Repeat password<input id="s-pass2" type="password" autocomplete="new-password" required></label>
       <label class="full" id="s-token-wrap"><span id="s-token-label">GitHub access token</span><input id="s-token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
       <div class="row full"><button id="setupBtn">Save</button><button type="button" class="ghost" id="setupCancel" hidden>Cancel</button></div>
@@ -151,6 +151,7 @@
     <section class="card" id="resultsCard">
       <h2>Exam results</h2>
       <p class="help">Upload an Excel (.xlsx, .xls, .csv) or Word (.docx) file with one row per student. Names, admission numbers and subjects are detected automatically; check them in the preview before saving. Results are encrypted and can only be opened here, after signing in.</p>
+      <p class="help"><b>A/L results analysis:</b> open the <a href="al-results.html">A/L Results Analyzer</a> to upload the A/L Excel sheet and see the dashboard, subject, stream and student analysis with CSV and PDF reports. The sheet is read in your browser. To keep it on the website, sign in on the analyzer's <b>Saved Results</b> page and press Save: it is encrypted like the results here, and only admin and teacher accounts can open it.</p>
       <form id="xForm" class="grid">
         <label>Exam type
           <select id="x-type"><option value="GRADE">Grades 6 – 11 (term test)</option><option value="OL">G.C.E. O/L</option><option value="AL">G.C.E. A/L</option></select>

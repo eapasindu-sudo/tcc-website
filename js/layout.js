@@ -1,5 +1,10 @@
 /* Shared header, footer and "back to top" button for every page.
    To change the menu, edit NAV below. Each page sets <body data-page="..."> to highlight its menu item. */
+
+/* Teachers Login and Admin Login buttons in the thin bar above the menu.
+   To hide them, change true to false. (The small links at the bottom of each page stay.) */
+const SHOW_LOGIN_BUTTONS = true;
+
 const NAV = [
   ["home", "Home", "index.html"],
   ["overview", "Overview", "overview.html"],
@@ -20,7 +25,11 @@ const NAV = [
     : link(item)).join("");
 
   document.body.insertAdjacentHTML("afterbegin", `
-<header class="header">
+<header class="header">${SHOW_LOGIN_BUTTONS ? `
+  <div class="login-bar"><div class="wrap">
+    <a href="teacher.html"${page === "teacher" ? ' aria-current="page"' : ""}>👩‍🏫 Teachers Login</a>
+    <a href="admin.html"${page === "admin" ? ' aria-current="page"' : ""}>🔐 Admin Login</a>
+  </div></div>` : ""}
   <div class="wrap">
     <a class="brand" href="index.html">
       <img src="assets/logo-color.webp" alt="School crest">
@@ -41,7 +50,7 @@ const NAV = [
       <a href="https://www.facebook.com/thelijjawilacentralcollege" target="_blank" rel="noopener">Facebook</a>
       <a href="https://www.youtube.com/@ThelijjawilaCentralCollege" target="_blank" rel="noopener">YouTube</a>
     </div>
-    <small>© ${new Date().getFullYear()} MR/ Thelijjawila Central College WEB DEVELOPMENT UNIT. All rights reserved. · <a href="teacher.html">Teachers</a> · <a href="admin.html">Admin</a></small>
+    <small>© ${new Date().getFullYear()} MR/ Thelijjawila Central College WEB DEVELOPMENT UNIT. All rights reserved. · <a href="teacher.html">Teachers</a> · <a href="al-results.html">A/L Analyzer</a> · <a href="admin.html">Admin</a></small>
   </div>
 </footer>
 <button class="to-top" id="toTop" aria-label="Go to top" hidden>↑</button>`);

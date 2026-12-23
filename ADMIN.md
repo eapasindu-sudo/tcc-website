@@ -40,3 +40,12 @@ On the admin page, **Exam results** saves marks for Grades 6–11 term tests, O/
 Upload an Excel (.xlsx, .xls, .csv) or Word (.docx, marks in a table) file, check the detected columns in the preview, then **Save results**.
 Results are encrypted with a key that is kept inside the password-locked sign-in file, so they can only be opened on the admin page after signing in. Use **View** to search and **Download Excel (CSV)** to export.
 If the GitHub token changes, sign in and use **Change password** to enter the new token. Do not delete `data/admin-key.json`: that would make saved results impossible to open.
+
+## A/L Results Analyzer
+
+Open **al-results.html** (links: the Admin page's Exam results card, the Teachers page, and the website footer).
+Upload the A/L results Excel sheet to see the dashboard, subject, stream, student, top-performer and General English/CGT analysis, with CSV and PDF reports.
+The sheet is read in the browser. To keep it on the website, open **Saved Results** in the analyzer, sign in with the admin username and password, and press **Save**.
+Saved analyses are encrypted with the same key as the exam results, in `data/al-results/`. Admin and teacher accounts can sign in there and press **Open** to load one; only the admin can save or delete.
+**Insights** shows automatic key findings, students who missed university entrance by one subject (CSV and PDF), result patterns (3A, 2A 1B …), the Z-score spread and each subject against the school average.
+**Year Comparison** compares two or more saved analyses (overall, by stream and by subject) after signing in on Saved Results.
