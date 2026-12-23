@@ -11,10 +11,11 @@ const NAV = [
   ["tv", "TCC TV", "tcc-tv.html"],
   ["donations", "Donations", "donations.html"],
   ["more", "More", null, [["events", "Events", "events.html"], ["gallery", "Gallery", "gallery.html"], ["contact", "Contact", "index.html#contact"]]],
+  ["teacher", "Teachers Login", "teacher.html", null, "nav-login"],
 ];
 (function () {
   const page = document.body.dataset.page || "";
-  const link = ([id, label, href]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ""}>${label}</a>`;
+  const link = ([id, label, href, , cls]) => `<a href="${href}"${cls ? ` class="${cls}"` : ""}${id === page ? ' aria-current="page"' : ""}>${label}</a>`;
   const nav = NAV.map((item) => item[3]
     ? `<div class="nav-drop${item[3].some((s) => s[0] === page) ? " is-current" : ""}"><button type="button" aria-expanded="false">${item[1]}</button><div class="nav-sub">${item[3].map(link).join("")}</div></div>`
     : link(item)).join("");
