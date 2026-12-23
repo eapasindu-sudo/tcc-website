@@ -10,7 +10,7 @@ const NAV = [
   ["notices", "Notice Board", "notices.html"],
   ["tv", "TCC TV", "tcc-tv.html"],
   ["donations", "Donations", "donations.html"],
-  ["more", "More", null, [["staff", "Staff & Results", "staff.html"], ["events", "Events", "events.html"], ["gallery", "Gallery", "gallery.html"], ["contact", "Contact", "index.html#contact"]]],
+  ["more", "More", null, [["staff", "Staff & School Info", "staff.html"], ["events", "Events", "events.html"], ["gallery", "Gallery", "gallery.html"], ["contact", "Contact", "index.html#contact"]]],
 ];
 (function () {
   const page = document.body.dataset.page || "";
