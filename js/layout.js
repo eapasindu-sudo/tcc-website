@@ -1,5 +1,10 @@
 /* Shared header, footer and "back to top" button for every page.
    To change the menu, edit NAV below. Each page sets <body data-page="..."> to highlight its menu item. */
+
+/* Teachers Login and Admin Login buttons in the thin bar above the menu.
+   To hide them, change true to false. (The small links at the bottom of each page stay.) */
+const SHOW_LOGIN_BUTTONS = true;
+
 const NAV = [
   ["home", "Home", "index.html"],
   ["overview", "Overview", "overview.html"],
@@ -11,17 +16,20 @@ const NAV = [
   ["tv", "TCC TV", "tcc-tv.html"],
   ["donations", "Donations", "donations.html"],
   ["more", "More", null, [["events", "Events", "events.html"], ["gallery", "Gallery", "gallery.html"], ["contact", "Contact", "index.html#contact"]]],
-  ["teacher", "Teachers Login", "teacher.html", null, "nav-login"],
 ];
 (function () {
   const page = document.body.dataset.page || "";
-  const link = ([id, label, href, , cls]) => `<a href="${href}"${cls ? ` class="${cls}"` : ""}${id === page ? ' aria-current="page"' : ""}>${label}</a>`;
+  const link = ([id, label, href]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ""}>${label}</a>`;
   const nav = NAV.map((item) => item[3]
     ? `<div class="nav-drop${item[3].some((s) => s[0] === page) ? " is-current" : ""}"><button type="button" aria-expanded="false">${item[1]}</button><div class="nav-sub">${item[3].map(link).join("")}</div></div>`
     : link(item)).join("");
 
   document.body.insertAdjacentHTML("afterbegin", `
-<header class="header">
+<header class="header">${SHOW_LOGIN_BUTTONS ? `
+  <div class="login-bar"><div class="wrap">
+    <a href="teacher.html"${page === "teacher" ? ' aria-current="page"' : ""}>👩‍🏫 Teachers Login</a>
+    <a href="admin.html"${page === "admin" ? ' aria-current="page"' : ""}>🔐 Admin Login</a>
+  </div></div>` : ""}
   <div class="wrap">
     <a class="brand" href="index.html">
       <img src="assets/logo-color.webp" alt="School crest">
