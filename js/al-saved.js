@@ -205,5 +205,17 @@
     }
   });
 
+  /* used by the year comparison page (al-advanced.js) */
+  window.alSaved = {
+    signedIn: () => !!dataKey,
+    getList: async () => { await loadList(); return list.slice(); },
+    loadRows: async (id) => {
+      const e = list.find((x) => x.id === id);
+      const r = await readJSON(`${DIR}/${id}.json`);
+      if (!r.data) throw new Error("missing");
+      return { e, rows: (await unseal(r.data)).rows };
+    },
+  };
+
   restoreSession();
 })();

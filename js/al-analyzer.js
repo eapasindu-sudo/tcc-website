@@ -366,10 +366,10 @@ function parseRows(rows){
 const PAGE_TITLES = {
   welcome:'Home', dashboard:'Dashboard', subjects:'Subject Analysis', subjcompare:'Subject Comparison',
   streams:'Stream Analysis', students:'Students', toprank:'Top Performers', gecgt:'General English & CGT',
-  download:'Download / Reports', upload:'Upload', saved:'Website එකේ Save කළ ප්‍රතිඵල'
+  download:'Download / Reports', upload:'Upload', saved:'Website එකේ Save කළ ප්‍රතිඵල', insights:'Insights — ප්‍රධාන නිරීක්ෂණ', compare:'වසර අනුව සංසන්දනය'
 };
 function showPage(name){
-  if(name!=='welcome' && name!=='upload' && name!=='saved' && ALL.length===0){
+  if(name!=='welcome' && name!=='upload' && name!=='saved' && name!=='compare' && ALL.length===0){
     alert('කරුණාකර පළමුව Excel file එකක් upload කරන්න.');
     name='welcome';
   }
@@ -388,6 +388,8 @@ function showPage(name){
   if(name==='toprank') renderTopPerformers();
   if(name==='gecgt') renderGeCgt();
   if(name==='saved' && window.alSavedShow) alSavedShow();
+  if(name==='insights' && window.renderInsights) renderInsights();
+  if(name==='compare' && window.renderCompare) renderCompare();
 }
 
 function allStreams(){ return [...new Set(ALL.map(s=>s.stream))].sort(); }

@@ -47,3 +47,5 @@ Open **al-results.html** (links: the Admin page's Exam results card, the Teacher
 Upload the A/L results Excel sheet to see the dashboard, subject, stream, student, top-performer and General English/CGT analysis, with CSV and PDF reports.
 The sheet is read in the browser. To keep it on the website, open **Saved Results** in the analyzer, sign in with the admin username and password, and press **Save**.
 Saved analyses are encrypted with the same key as the exam results, in `data/al-results/`. Admin and teacher accounts can sign in there and press **Open** to load one; only the admin can save or delete.
+**Insights** shows automatic key findings, students who missed university entrance by one subject (CSV and PDF), result patterns (3A, 2A 1B …), the Z-score spread and each subject against the school average.
+**Year Comparison** compares two or more saved analyses (overall, by stream and by subject) after signing in on Saved Results.

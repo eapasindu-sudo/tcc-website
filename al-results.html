@@ -313,6 +313,9 @@ tr:last-child td{border-bottom:1px solid #cbd5e1}
 .sv-item:last-child{border-bottom:none}
 .sv-item .yr{background:linear-gradient(135deg,var(--navy),var(--navy3));color:var(--gold2);font-weight:700;border-radius:8px;padding:8px 10px;min-width:64px;text-align:center}
 .sv-item .tx{flex:1;min-width:0}.sv-item .tx b{color:var(--navy)}.sv-item .tx small{display:block;color:var(--muted);font-size:12px}
+.in-list{padding-left:20px;font-size:14px;line-height:1.9}
+.in-list b{color:var(--navy)}
+.cmp-picks{display:flex;flex-wrap:wrap;gap:10px}
 .dl-btn.del{background:#fee2e2;color:#b91c1c}
 #sv-logout{color:var(--blue)}
 [hidden]{display:none!important}
@@ -339,6 +342,8 @@ tr:last-child td{border-bottom:1px solid #cbd5e1}
     <div class="nav-item" onclick="showPage('streams')" id="nav-streams"><span class="nav-icon">🧭</span>Stream Analysis</div>
     <div class="nav-item" onclick="showPage('students')" id="nav-students"><span class="nav-icon">👤</span>Students</div>
     <div class="nav-item" onclick="showPage('toprank')" id="nav-toprank"><span class="nav-icon">🎓</span>Top Performers</div>
+    <div class="nav-item" onclick="showPage('insights')" id="nav-insights"><span class="nav-icon">💡</span>Insights</div>
+    <div class="nav-item" onclick="showPage('compare')" id="nav-compare"><span class="nav-icon">📈</span>Year Comparison</div>
     <div class="nav-item" onclick="showPage('gecgt')" id="nav-gecgt"><span class="nav-icon">📝</span>General English &amp; CGT</div>
     <div class="nav-section">Data</div>
     <div class="nav-item" onclick="showPage('download')" id="nav-download"><span class="nav-icon">⬇</span>Download / Reports</div>
@@ -406,6 +411,61 @@ tr:last-child td{border-bottom:1px solid #cbd5e1}
           <button class="upload-btn">📁 File Select කරන්න</button>
         </div>
         <input type="file" id="file-input2" style="display:none" accept=".xlsx,.xls" onchange="loadFile(this.files[0])">
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="page" id="page-insights">
+      <div class="filter-row" style="justify-content:flex-end">
+        <span class="dl-label">⬇ Download</span>
+        <button class="dl-btn csv" onclick="dlNearMissCSV()">📊 එක් විෂයකින් අසමත් CSV</button>
+        <button class="dl-btn pdf" onclick="dlInsightsPDF()">📄 PDF</button>
+      </div>
+      <div class="stat-grid" id="in-stats"></div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head" style="background:linear-gradient(135deg,#b45309,#f59e0b,#eab308)"><h3>💡 ප්‍රධාන නිරීක්ෂණ</h3><span>Automatic key findings</span></div>
+        <div class="card-body" id="in-findings"></div>
+      </div>
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-head" style="background:linear-gradient(135deg,#15803d,#22c55e,#ef4444)"><h3>📊 පාසල් සාමාන්‍යයට සාපේක්ෂව විෂය</h3><span>සමත් % වෙනස</span></div>
+          <div class="card-body"><div class="chart-wrap" id="in-gap-wrap"><canvas id="chart-in-gap"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head" style="background:linear-gradient(135deg,#6d28d9,#3b82f6,#06b6d4)"><h3>📈 Z-Score ව්‍යාප්තිය</h3><span>පෙනී සිටි සිසුන්</span></div>
+          <div class="card-body"><div class="chart-wrap" style="height:320px"><canvas id="chart-in-z"></canvas></div></div>
+        </div>
+      </div>
+      <div class="section-title">⚠ එක් විෂයකින් පමණක් වරම අහිමි වූ සිසුන්</div>
+      <div class="card" style="margin-bottom:18px"><div class="tbl-wrap" id="in-near"></div></div>
+      <div class="section-title">🔢 ප්‍රතිඵල රටා (3A, 2A 1B …)</div>
+      <div class="card"><div class="tbl-wrap" id="in-pattern"></div></div>
+    </div>
+
+    <!-- YEAR COMPARISON -->
+    <div class="page" id="page-compare">
+      <div class="filter-row" style="justify-content:flex-end">
+        <span class="dl-label">⬇ Download</span>
+        <button class="dl-btn pdf" onclick="dlComparePDF()">📄 PDF</button>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head"><h3>📈 සංසන්දනය කරන ප්‍රතිඵල තෝරන්න</h3><span>Website එකේ save කළ ප්‍රතිඵල</span></div>
+        <div class="card-body"><div id="cmp-picker"></div><p class="sv-msg" id="cmp-msg"></p></div>
+      </div>
+      <div id="cmp-out" hidden>
+        <div class="card" style="margin-bottom:18px"><div class="tbl-wrap big-tbl" id="cmp-tbl"></div></div>
+        <div class="chart-grid">
+          <div class="card">
+            <div class="card-head" style="background:linear-gradient(135deg,#15803d,#06b6d4)"><h3>📊 පෙනී සිටි සහ සමත්</h3></div>
+            <div class="card-body"><div class="chart-wrap" style="height:320px"><canvas id="chart-cmp-all"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head" style="background:linear-gradient(135deg,#be123c,#f97316,#eab308)"><h3>🧭 Stream අනුව සමත් %</h3></div>
+            <div class="card-body"><div class="chart-wrap" style="height:320px"><canvas id="chart-cmp-stream"></canvas></div></div>
+          </div>
+        </div>
+        <div class="section-title">📚 විෂය අනුව සංසන්දනය</div>
+        <div class="card"><div class="tbl-wrap" id="cmp-subj-tbl"></div></div>
       </div>
     </div>
 
@@ -705,5 +765,6 @@ tr:last-child td{border-bottom:1px solid #cbd5e1}
 <script src="js/vendor/chart.umd.min.js"></script>
 <script src="js/al-analyzer.js"></script>
 <script src="js/al-saved.js"></script>
+<script src="js/al-advanced.js"></script>
 </body>
 </html>
