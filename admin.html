@@ -77,7 +77,7 @@
     <p class="help" id="setupHelp">Choose the admin username and password, and paste the school's GitHub access token once (see <strong>ADMIN.md</strong>). The token is locked with the password and saved to the website, so after this only the username and password are needed.</p>
     <form id="setupForm" class="grid" style="max-width:520px">
       <label class="full">Username<input id="s-user" autocomplete="username" required></label>
-      <label class="full">Password (at least 8 characters)<input id="s-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="full">Password (a long password keeps the website and saved results safe)<input id="s-pass" type="password" autocomplete="new-password" minlength="5" required></label>
       <label class="full">Repeat password<input id="s-pass2" type="password" autocomplete="new-password" required></label>
       <label class="full" id="s-token-wrap"><span id="s-token-label">GitHub access token</span><input id="s-token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
       <div class="row full"><button id="setupBtn">Save</button><button type="button" class="ghost" id="setupCancel" hidden>Cancel</button></div>
