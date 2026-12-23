@@ -42,6 +42,14 @@
   .help { color: var(--muted); font-size: .88rem; }
   .sched-row { display: grid; grid-template-columns: 120px minmax(0,1fr) auto; gap: 8px; }
   [hidden] { display: none !important; }
+  .switch { display: inline-flex; grid-auto-flow: column; align-items: center; gap: 10px; cursor: pointer; font-size: 1rem; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch .slider { width: 54px; height: 30px; border-radius: 999px; background: #cdbdb6; position: relative; transition: background .2s; }
+  .switch .slider::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + .slider { background: #2e7d32; }
+  .switch input:checked + .slider::after { transform: translateX(24px); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .switch input:disabled + .slider { opacity: .5; }
   .x-table { border-collapse: collapse; font-size: .85rem; width: 100%; }
   .x-table th, .x-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
   .x-table thead th { position: sticky; top: 0; background: #fff; }
@@ -90,6 +98,33 @@
       <span class="help" id="who"></span>
       <span class="row"><button class="ghost" id="changeBtn">Change password</button><button class="ghost" id="logoutBtn">Sign out</button></span>
     </div>
+
+    <!-- Election on/off (data/election.json) -->
+    <section class="card" id="electionCard">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Election · ඡන්ද විමසීම</h2>
+        <label class="switch"><input type="checkbox" id="e-on"><span class="slider"></span><b id="e-state">OFF</b></label>
+      </div>
+      <p class="help">Switch ON to show the <b>Election</b> menu item, a banner on the home page and the <a href="election.html" target="_blank">election page</a>. Switch OFF to hide them all and close online voting.</p>
+      <form id="eForm" class="grid">
+        <label>Title (English)<input id="e-title" placeholder="Student Parliament Election"></label>
+        <label>Title (සිංහල)<input id="e-titleSi" placeholder="ශිෂ්‍ය පාර්ලිමේන්තු ඡන්දය"></label>
+        <label>Date / time<input id="e-date" placeholder="2027-01-15 · 8:00 AM – 1:00 PM"></label>
+        <label>How students vote
+          <select id="e-mode">
+            <option value="online">Online on this website (vote/ page)</option>
+            <option value="link">A link (e.g. the internet link from the election program)</option>
+            <option value="school">At school only (no vote button)</option>
+          </select>
+        </label>
+        <label class="full" id="e-link-w">Voting link<input id="e-link" type="url" placeholder="https://....trycloudflare.com"></label>
+        <label class="full">Message for students<textarea id="e-message" placeholder="Candidates, rules, polling station..."></textarea></label>
+        <label class="row full" style="display:flex;font-weight:600"><input type="checkbox" id="e-showResults" style="width:auto"> Show results on the website</label>
+        <label class="full" id="e-results-w">Results (one per line: Name – votes)<textarea id="e-results" placeholder="Kasun Perera – 412&#10;Nimali Silva – 388"></textarea></label>
+        <div class="row full"><button type="submit" id="eSaveBtn">Save election settings</button><a class="help" href="vote/admin.html" target="_blank">Online voting admin panel →</a></div>
+      </form>
+      <p id="eStatus"></p>
+    </section>
 
     <!-- Event form -->
     <section class="card">
@@ -327,6 +362,7 @@ async function start() {
     await loadNotices();
     await loadResultsList();
     await renderTeachers();
+    await loadElection();
   } catch (err) {
     token = "";
     try { sessionStorage.removeItem("tcc-admin-token"); } catch (e) {}
@@ -659,6 +695,40 @@ $("tList").onclick = async (ev) => {
     say($("tStatus"), `Removed ${x.name}.`, true); renderTeachers();
   } catch (err) { say($("tStatus"), err.message, false); del.disabled = false; }
 };
+
+/* ---------- Election on/off (data/election.json, read by the public site) ---------- */
+const E_FIELDS = ["title", "titleSi", "date", "message", "results"];
+let EL = {};
+function eShowFields() { $("e-link-w").hidden = $("e-mode").value !== "link"; $("e-results-w").hidden = !$("e-showResults").checked; $("e-state").textContent = $("e-on").checked ? "ON" : "OFF"; $("e-state").style.color = $("e-on").checked ? "#2e7d32" : "var(--muted)"; }
+async function loadElection() {
+  EL = (await getJSON("data/election.json", {})).data || {};
+  $("e-on").checked = !!EL.enabled;
+  for (const k of E_FIELDS) $("e-" + k).value = EL[k] || "";
+  $("e-mode").value = EL.voteMode || "online"; $("e-link").value = EL.voteLink || ""; $("e-showResults").checked = !!EL.showResults;
+  eShowFields();
+}
+function readElection() {
+  const o = { enabled: $("e-on").checked };
+  for (const k of E_FIELDS) o[k] = $("e-" + k).value.trim();
+  o.voteMode = $("e-mode").value; o.voteLink = $("e-link").value.trim(); o.showResults = $("e-showResults").checked;
+  if (o.voteMode === "link" && !/^https:\/\//.test(o.voteLink)) throw new Error("Enter the voting link (it must start with https://).");
+  return o;
+}
+async function saveElection(msg) {
+  const o = readElection();
+  $("eSaveBtn").disabled = true; $("e-on").disabled = true;
+  try {
+    await putFile("data/election.json", JSON.stringify(o, null, 2) + "\n", msg || "Update election settings");
+    EL = o; say($("eStatus"), (o.enabled ? "Election is ON." : "Election is OFF.") + " The website updates in about a minute.", true);
+  } finally { $("eSaveBtn").disabled = false; $("e-on").disabled = false; }
+}
+$("e-mode").onchange = eShowFields; $("e-showResults").onchange = eShowFields;
+$("e-on").onchange = async () => {
+  eShowFields();
+  try { await saveElection($("e-on").checked ? "Switch election ON" : "Switch election OFF"); }
+  catch (err) { $("e-on").checked = !!EL.enabled; eShowFields(); say($("eStatus"), err.message, false); }
+};
+$("eForm").onsubmit = async (ev) => { ev.preventDefault(); try { await saveElection(); } catch (err) { say($("eStatus"), err.message, false); } };
 $("x-year").value = new Date().getFullYear();
 
 try { localStorage.removeItem("tcc-admin-token"); token = sessionStorage.getItem("tcc-admin-token") || ""; dataKey = sessionStorage.getItem("tcc-admin-dk") || null; } catch (e) {}

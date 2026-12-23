@@ -57,6 +57,25 @@ const NAV = [
     if (!e.target.closest(".nav-drop")) navEl.querySelectorAll(".nav-drop.open").forEach((d) => { d.classList.remove("open"); d.firstElementChild.setAttribute("aria-expanded", false); });
   });
 
+  // Election: the menu item and the home page banner appear only while the admin has the election switched on (data/election.json).
+  fetch("data/election.json?t=" + Date.now()).then((r) => r.ok ? r.json() : null).then((el) => {
+    if (!el || !el.enabled) return;
+    const a = document.createElement("a");
+    a.href = "election.html"; a.textContent = "🗳 Election"; a.className = "nav-election";
+    if (page === "election") a.setAttribute("aria-current", "page");
+    const home = navEl.querySelector('a[href="index.html"]');
+    home ? home.after(a) : navEl.prepend(a);
+    if (page === "home") {
+      const hero = document.querySelector(".hero");
+      const bar = document.createElement("a");
+      bar.href = "election.html"; bar.className = "election-bar";
+      const t = document.createElement("b"); t.textContent = "🗳 " + (el.titleSi || "ඡන්ද විමසීම") + " · " + (el.title || "Election");
+      const s = document.createElement("span"); s.textContent = (el.date ? el.date + " · " : "") + (el.showResults && el.results ? "ප්‍රතිඵල බලන්න · See results →" : "විස්තර සහ ඡන්දය · Details & voting →");
+      bar.append(t, s);
+      hero ? hero.after(bar) : document.querySelector("main")?.prepend(bar);
+    }
+  }).catch(() => {});
+
   const top = document.getElementById("toTop");
   const onScroll = () => { top.hidden = window.scrollY < 500; };
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();

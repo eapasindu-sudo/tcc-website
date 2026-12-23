@@ -109,6 +109,9 @@ function poke() { clearTimeout(idle); if (voter) idle = setTimeout(reset, 180000
 document.addEventListener("pointerdown", poke); document.addEventListener("keydown", poke);
 
 async function refresh() {
+  // The website admin's on/off switch (data/election.json) closes online voting too.
+  const site = await fetch("../data/election.json?t=" + Date.now()).then((r) => r.ok ? r.json() : null).catch(() => null);
+  if (site && (!site.enabled || site.voteMode !== "online")) { state.open = false; $("closed").querySelector("p").textContent = "ඡන්දය දැනට විවෘත නැත. · Voting is not open right now."; return; }
   if (!SB) { $("closed").querySelector("p").textContent = "The online election is not set up yet."; return; }
   const [s, c] = await Promise.all([SB.from("el_settings").select("title, open").eq("id", 1).single(), SB.from("el_candidates").select("id, number, name, class, photo_url")]);
   if (s.data) state.open = s.data.open, $("title").textContent = s.data.title;
