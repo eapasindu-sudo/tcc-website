@@ -187,6 +187,33 @@
       <div class="list" id="tList"></div>
     </section>
 
+    <!-- Student details: kept encrypted in data/students.json (js/admin-students.js) -->
+    <section class="card" id="studentsCard">
+      <h2>Student details</h2>
+      <p class="help">Add students one by one, or upload an Excel (.xlsx, .xls, .csv) file with one row per student. Rows with an admission number that is already saved update that student. The list is encrypted like the exam results and can only be opened here, after signing in.</p>
+      <h3 id="sFormTitle" style="margin:0 0 8px">Add a student</h3>
+      <form id="sForm" class="grid">
+        <label>Admission no.<input id="s-adm" required></label>
+        <label>Full name<input id="s-name" required></label>
+        <label>Class<input id="s-class" placeholder="e.g. 10-A"></label>
+        <label>Gender<select id="s-gender"><option value="">—</option><option value="M">Male</option><option value="F">Female</option></select></label>
+        <label>Date of birth<input id="s-dob" type="date"></label>
+        <label>Parent / guardian<input id="s-guardian"></label>
+        <label>Phone<input id="s-phone" type="tel"></label>
+        <label>Address<input id="s-address"></label>
+        <div class="row full"><button id="sSaveBtn">Add student</button><button type="button" class="ghost" id="sCancelBtn" hidden>Cancel</button></div>
+      </form>
+      <div class="row" style="margin-top:14px"><label style="font-weight:600">Upload Excel<input type="file" id="s-file" accept=".xlsx,.xls,.csv"></label></div>
+      <p id="sStatus"></p>
+      <div class="row" style="margin:12px 0">
+        <input id="s-q" placeholder="Search by name or admission number" style="max-width:300px">
+        <select id="s-fclass" style="max-width:160px"><option value="">All classes</option></select>
+        <span class="help" id="s-count"></span>
+        <button type="button" class="ghost" id="s-csv">Download Excel (CSV)</button>
+      </div>
+      <div style="overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px"><table class="x-table" id="s-table"></table></div>
+    </section>
+
     <section class="card" id="viewCard" hidden>
       <div class="row" style="justify-content:space-between"><h2 id="v-title" style="margin:0"></h2><span class="row"><button class="ghost" id="v-csv">Download Excel (CSV)</button><button class="ghost" id="v-close">Close</button></span></div>
       <div class="row" style="margin:12px 0"><input id="v-q" placeholder="Search by name or admission number" style="max-width:360px"><span class="help" id="v-count"></span></div>
@@ -694,5 +721,6 @@ try { localStorage.removeItem("tcc-admin-token"); token = sessionStorage.getItem
 resetForm();
 if (token) start(); else $("loginCard").hidden = false;
 </script>
+<script src="js/admin-students.js"></script>
 </body>
 </html>
