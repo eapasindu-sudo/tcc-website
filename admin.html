@@ -176,14 +176,42 @@
     <section class="card" id="teachersCard">
       <h2>Teacher accounts</h2>
       <p class="help">Teachers sign in at <a href="teacher.html">teacher.html</a> to view marks by class. They cannot add, change or delete anything.</p>
+      <h3 id="tFormTitle" style="margin:0 0 8px">Add a teacher</h3>
       <form id="tForm" class="grid">
         <label>Teacher's name<input id="t-name" required></label>
         <label>Username<input id="t-user" autocomplete="off" required></label>
-        <label>Password (at least 8 characters)<input id="t-pass" type="text" autocomplete="off" minlength="8" required></label>
-        <div class="row" style="align-items:end"><button id="tAddBtn">Add teacher</button></div>
+        <label><span id="t-pass-label">Password (at least 8 characters)</span><input id="t-pass" type="text" autocomplete="off" minlength="8" required></label>
+        <div class="row" style="align-items:end"><button id="tAddBtn">Add teacher</button><button type="button" class="ghost" id="tCancelBtn" hidden>Cancel</button></div>
       </form>
       <p id="tStatus"></p>
       <div class="list" id="tList"></div>
+    </section>
+
+    <!-- Student details: kept encrypted in data/students.json (js/admin-students.js) -->
+    <section class="card" id="studentsCard">
+      <h2>Student details</h2>
+      <p class="help">Add students one by one, or upload an Excel (.xlsx, .xls, .csv) file with one row per student. Rows with an admission number that is already saved update that student. The list is encrypted like the exam results and can only be opened here, after signing in.</p>
+      <h3 id="sFormTitle" style="margin:0 0 8px">Add a student</h3>
+      <form id="sForm" class="grid">
+        <label>Admission no.<input id="s-adm" required></label>
+        <label>Full name<input id="s-name" required></label>
+        <label>Class<input id="s-class" placeholder="e.g. 10-A"></label>
+        <label>Gender<select id="s-gender"><option value="">—</option><option value="M">Male</option><option value="F">Female</option></select></label>
+        <label>Date of birth<input id="s-dob" type="date"></label>
+        <label>Parent / guardian<input id="s-guardian"></label>
+        <label>Phone<input id="s-phone" type="tel"></label>
+        <label>Address<input id="s-address"></label>
+        <div class="row full"><button id="sSaveBtn">Add student</button><button type="button" class="ghost" id="sCancelBtn" hidden>Cancel</button></div>
+      </form>
+      <div class="row" style="margin-top:14px"><label style="font-weight:600">Upload Excel<input type="file" id="s-file" accept=".xlsx,.xls,.csv"></label></div>
+      <p id="sStatus"></p>
+      <div class="row" style="margin:12px 0">
+        <input id="s-q" placeholder="Search by name or admission number" style="max-width:300px">
+        <select id="s-fclass" style="max-width:160px"><option value="">All classes</option></select>
+        <span class="help" id="s-count"></span>
+        <button type="button" class="ghost" id="s-csv">Download Excel (CSV)</button>
+      </div>
+      <div style="overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px"><table class="x-table" id="s-table"></table></div>
     </section>
 
     <section class="card" id="viewCard" hidden>
@@ -632,25 +660,52 @@ async function loadTeachers() { return getJSON("data/teachers.json", []); }
 async function renderTeachers() {
   const t = (await loadTeachers()).data;
   $("tList").innerHTML = t.length ? t.map((x, i) => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${esc(x.name)}</h3><small>Username: ${esc(x.u)}</small></div>
-    <div class="row"><button class="danger" data-tdel="${i}">Remove</button></div></div>`).join("") : `<p class="help">No teacher accounts yet.</p>`;
+    <div class="row"><button class="ghost" data-tedit="${i}">Edit</button><button class="danger" data-tdel="${i}">Remove</button></div></div>`).join("") : `<p class="help">No teacher accounts yet.</p>`;
 }
+/* Editing: tEditing holds the username of the account being edited ("" when adding).
+   The password is optional when editing; it is needed only to change the password or the username,
+   because each account's key is locked with its username + password. */
+let tEditing = "";
+function tReset() {
+  tEditing = ""; for (const id of ["t-name", "t-user", "t-pass"]) $(id).value = "";
+  $("tFormTitle").textContent = "Add a teacher"; $("tAddBtn").textContent = "Add teacher"; $("tCancelBtn").hidden = true;
+  $("t-pass").required = true; $("t-pass-label").textContent = "Password (at least 8 characters)";
+}
+$("tCancelBtn").onclick = tReset;
 $("tForm").onsubmit = async (ev) => {
   ev.preventDefault();
   const u = $("t-user").value.trim().toLowerCase(), name = $("t-name").value.trim(), pass = $("t-pass").value;
   $("tAddBtn").disabled = true;
   try {
     const t = await loadTeachers();
-    if (t.data.some((x) => x.u === u)) throw new Error("That username is already used.");
-    const lock = await lockToken(u, pass, dataKey);
-    t.data.push({ u, name, ...lock });
-    await putFile("data/teachers.json", JSON.stringify(t.data, null, 2) + "\n", "Add teacher account: " + u, t.sha);
-    say($("tStatus"), `Added ${name}. Give them the username "${u}" and the password. They sign in at teacher.html.`, true);
-    for (const id of ["t-name", "t-user", "t-pass"]) $(id).value = "";
-    renderTeachers();
+    if (t.data.some((x) => x.u === u && x.u !== tEditing)) throw new Error("That username is already used.");
+    if (tEditing) {
+      const i = t.data.findIndex((x) => x.u === tEditing);
+      if (i < 0) throw new Error("This account no longer exists. Reload the page.");
+      if (u !== tEditing && !pass) throw new Error("To change the username, also type a password (it can be the same one).");
+      const old = t.data[i];
+      t.data[i] = pass ? { u, name, ...(await lockToken(u, pass, dataKey)) } : { ...old, name };
+      await putFile("data/teachers.json", JSON.stringify(t.data, null, 2) + "\n", "Update teacher account: " + u, t.sha);
+      say($("tStatus"), `Saved changes for ${name}.` + (pass ? ` Their sign in is now username "${u}" with the new password.` : ""), true);
+    } else {
+      const lock = await lockToken(u, pass, dataKey);
+      t.data.push({ u, name, ...lock });
+      await putFile("data/teachers.json", JSON.stringify(t.data, null, 2) + "\n", "Add teacher account: " + u, t.sha);
+      say($("tStatus"), `Added ${name}. Give them the username "${u}" and the password. They sign in at teacher.html.`, true);
+    }
+    tReset(); renderTeachers();
   } catch (err) { say($("tStatus"), err.message, false); }
   $("tAddBtn").disabled = false;
 };
 $("tList").onclick = async (ev) => {
+  const ed = ev.target.closest("[data-tedit]");
+  if (ed) {
+    const x = (await loadTeachers()).data[+ed.dataset.tedit]; if (!x) return;
+    tEditing = x.u; $("t-name").value = x.name; $("t-user").value = x.u; $("t-pass").value = "";
+    $("t-pass").required = false; $("t-pass-label").textContent = "New password (leave empty to keep the current one)";
+    $("tFormTitle").textContent = "Edit " + x.name; $("tAddBtn").textContent = "Save changes"; $("tCancelBtn").hidden = false;
+    $("teachersCard").scrollIntoView({ behavior: "smooth" }); return;
+  }
   const del = ev.target.closest("[data-tdel]"); if (!del) return;
   if (del.dataset.confirm !== "1") { del.dataset.confirm = "1"; del.textContent = "Click again to remove"; return; }
   del.disabled = true;
@@ -666,5 +721,6 @@ try { localStorage.removeItem("tcc-admin-token"); token = sessionStorage.getItem
 resetForm();
 if (token) start(); else $("loginCard").hidden = false;
 </script>
+<script src="js/admin-students.js"></script>
 </body>
 </html>
