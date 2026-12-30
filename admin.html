@@ -42,6 +42,9 @@
   .help { color: var(--muted); font-size: .88rem; }
   .sched-row { display: grid; grid-template-columns: 120px minmax(0,1fr) auto; gap: 8px; }
   [hidden] { display: none !important; }
+  .mk-pill { font: 600 .75rem "Figtree", sans-serif; border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: middle; }
+  .mk-pill.on { background: #e7f4ea; color: #1e5b2b; } .mk-pill.off { background: #eee6e3; color: var(--muted); }
+  .mk-check { display: inline-flex; gap: 4px; align-items: center; font-weight: 400; } .mk-check input { width: auto; }
   .x-table { border-collapse: collapse; font-size: .85rem; width: 100%; }
   .x-table th, .x-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
   .x-table thead th { position: sticky; top: 0; background: #fff; }
@@ -175,7 +178,7 @@
     <!-- Teacher accounts: teachers sign in at teacher.html and can only view results -->
     <section class="card" id="teachersCard">
       <h2>Teacher accounts</h2>
-      <p class="help">Teachers sign in at <a href="teacher.html">teacher.html</a> to view marks by class. They cannot add, change or delete anything.</p>
+      <p class="help">Teachers sign in at <a href="teacher.html">teacher.html</a> to view exam results and to enter and view term test marks (see Term tests below). They cannot change anything else.</p>
       <form id="tForm" class="grid">
         <label>Teacher's name<input id="t-name" required></label>
         <label>Username<input id="t-user" autocomplete="off" required></label>
@@ -186,6 +189,34 @@
       <div class="list" id="tList"></div>
     </section>
 
+    <!-- Term tests: teachers enter marks at teacher.html while a test is open (js/admin-marks.js) -->
+    <section class="card" id="marksCard">
+      <h2>Term tests &amp; marks</h2>
+      <p class="help">Add a term test here and teachers can enter marks for it at <a href="teacher.html">teacher.html</a> (pick class, subject and term test). Close a test to stop changes; teachers can still view the marks. <span id="mk-store-now"></span> <button type="button" class="ghost" id="mk-change-store" style="padding:3px 12px;font-size:.85rem">Change marks storage</button></p>
+      <form id="mkStoreForm" class="grid" hidden>
+        <p class="help full" style="margin:0" id="mk-store"><b>Marks storage (one-time setup).</b> Marks are kept in a separate <b>private</b> GitHub repository, so the token teachers use can save marks but cannot change the website. See <b>ADMIN.md → Term test marks</b> for the steps.</p>
+        <label>Private repository<input id="mk-repo" value="eapasindu-sudo/tcc-marks" required></label>
+        <label>Token for that repository<input id="mk-token" type="password" placeholder="github_pat_..." autocomplete="off" required></label>
+        <div class="row full"><button id="mkStoreBtn">Save marks storage</button></div>
+      </form>
+      <p id="mkStatus"></p>
+      <div id="mk-main" hidden>
+        <form id="mkTermForm" class="grid">
+          <label>Year<input id="mk-year" type="number" min="2000" max="2100" required></label>
+          <label>Term<select id="mk-term"><option value="1">First term</option><option value="2">Second term</option><option value="3">Third term</option></select></label>
+          <label class="full">Name<input id="mk-title" required></label>
+          <div class="full"><span style="font-weight:600;font-size:.9rem">Grades</span><div class="row" id="mk-grades"></div></div>
+          <div class="row full"><button id="mkAddBtn">Add term test</button></div>
+        </form>
+        <h2 style="margin-top:20px">Term tests</h2>
+        <div class="list" id="mk-terms"></div>
+        <details style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Subjects (one per line)</summary>
+          <div class="grid" id="mk-subjects" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px"></div>
+          <div class="row" style="margin-top:10px"><button type="button" id="mkSubjBtn">Save subjects</button></div>
+        </details>
+      </div>
+    </section>
+
     <section class="card" id="viewCard" hidden>
       <div class="row" style="justify-content:space-between"><h2 id="v-title" style="margin:0"></h2><span class="row"><button class="ghost" id="v-csv">Download Excel (CSV)</button><button class="ghost" id="v-close">Close</button></span></div>
       <div class="row" style="margin:12px 0"><input id="v-q" placeholder="Search by name or admission number" style="max-width:360px"><span class="help" id="v-count"></span></div>
@@ -194,6 +225,8 @@
   </div>
 </main>
 
+<script src="js/marks-core.js"></script>
+<script src="js/admin-marks.js"></script>
 <script>
 const OWNER = "eapasindu-sudo", REPO = "tcc-website", PATH = "data/events.json", BRANCH = "main";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
@@ -328,6 +361,7 @@ async function start() {
     await loadNotices();
     await loadResultsList();
     await renderTeachers();
+    if (window.adminMarksStart) await adminMarksStart();
   } catch (err) {
     token = "";
     try { sessionStorage.removeItem("tcc-admin-token"); } catch (e) {}
