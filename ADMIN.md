@@ -49,3 +49,9 @@ The sheet is read in the browser. To keep it on the website, open **Saved Result
 Saved analyses are encrypted with the same key as the exam results, in `data/al-results/`. Admin and teacher accounts can sign in there and press **Open** to load one; only the admin can save or delete.
 **Insights** shows automatic key findings, students who missed university entrance by one subject (CSV and PDF), result patterns (3A, 2A 1B …), the Z-score spread and each subject against the school average.
 **Year Comparison** compares two or more saved analyses (overall, by stream and by subject) after signing in on Saved Results.
+
+## Teacher accounts and student details
+
+- **Teacher accounts:** press **Edit** on a teacher to change the name, username or password. Leave the password empty to keep the current one; changing the username needs a password too.
+- **Student details:** add students one by one, or upload an Excel file with columns such as Admission No, Name, Class, Gender, Date of Birth, Guardian, Phone and Address. A row with an admission number that is already saved updates that student. The list is stored encrypted in `data/students.json` and can only be opened on the admin page.
+- Anyone who knows the admin username and password can open the student list, so use a long password before adding real details.
